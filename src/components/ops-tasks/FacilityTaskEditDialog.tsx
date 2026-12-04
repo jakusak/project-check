@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { OpsTask, useOpsTeamMembers, useUpdateOpsTask } from "@/hooks/useOpsTasks";
+import { FacilityRequestPhotos } from "@/components/ops-tasks/FacilityRequestPhotos";
 
 interface Props {
   task: OpsTask | null;
@@ -71,7 +72,7 @@ export function FacilityTaskEditDialog({ task, open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Facility Task</DialogTitle>
         </DialogHeader>
@@ -133,6 +134,7 @@ export function FacilityTaskEditDialog({ task, open, onOpenChange }: Props) {
               placeholder="Add notes, context, decisions..."
             />
           </div>
+          <FacilityRequestPhotos photoPaths={task.photo_paths} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

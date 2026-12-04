@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useOpsTasks, useOpsTeamMembers, useUpdateOpsTask, STATUS_LABELS, STATUS_COLORS, PRIORITY_COLORS, CATEGORY_LABELS, UI_STATUSES, UI_STATUS_LABELS, OpsTask, OpsTaskStatus } from "@/hooks/useOpsTasks";
-import { ArrowLeft, Plus, Search, Building2, Clock, CheckCircle2, Package } from "lucide-react";
+import { ArrowLeft, Plus, Search, Building2, Clock, CheckCircle2, Package, Paperclip } from "lucide-react";
+import { FacilityRequestPhotos } from "@/components/ops-tasks/FacilityRequestPhotos";
 import { format, parseISO, isPast } from "date-fns";
 
 const TERMINAL = ["done", "cancelled", "cannot_complete"];
@@ -162,6 +163,12 @@ export default function OpsFacilitiesDashboard() {
                       <TableCell className="font-medium min-w-[280px] max-w-[420px] align-top whitespace-normal">
                         <div className="break-words">{r.title}</div>
                         {r.description && <div className="text-xs font-normal text-muted-foreground line-clamp-3 break-words mt-0.5">{r.description}</div>}
+                        {r.photo_paths && r.photo_paths.length > 0 && (
+                          <div className="mt-1 flex items-center gap-1 text-[11px] font-normal text-muted-foreground">
+                            <Paperclip className="h-3 w-3" />
+                            {r.photo_paths.length} {r.photo_paths.length === 1 ? "photo" : "photos"} attached
+                          </div>
+                        )}
                         <div className="text-[11px] font-normal text-primary mt-1">Click to read full details</div>
                       </TableCell>
                       <TableCell><Badge variant="outline" className="text-xs">{CATEGORY_LABELS[r.category]}</Badge></TableCell>
@@ -205,6 +212,7 @@ export default function OpsFacilitiesDashboard() {
               </div>
               <div className="space-y-4 mt-2">
                 <DetailRow label="Description" value={selectedTask.description} />
+                <FacilityRequestPhotos photoPaths={selectedTask.photo_paths} />
                 <div className="grid grid-cols-2 gap-4">
                   <DetailRow label="Requested By" value={selectedTask.requested_by} />
                   <DetailRow label="Location" value={selectedTask.location} />

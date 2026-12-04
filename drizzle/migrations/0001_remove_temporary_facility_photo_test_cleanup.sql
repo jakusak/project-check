@@ -1,0 +1,1 @@
+DROP POLICY "Temporary facility photo test cleanup" ON storage.objects;

@@ -10,6 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateOpsTask, CATEGORY_LABELS, OpsTaskCategory, OpsTaskPriority } from "@/hooks/useOpsTasks";
 import { sendTaskNotification } from "@/lib/sendTaskNotification";
+import { FacilityPhotoUpload } from "@/components/ops-tasks/FacilityPhotoUpload";
+import { uploadFacilityRequestPhotos } from "@/lib/facilityRequestPhotos";
+import { toast } from "@/hooks/use-toast";
 import { ArrowLeft } from "lucide-react";
 
 export default function OpsQuickRequest() {
@@ -26,37 +29,54 @@ export default function OpsQuickRequest() {
   const [location, setLocation] = useState("");
   const [requestedDueDate, setRequestedDueDate] = useState("");
   const [notes, setNotes] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !requestedBy) return;
+    if (!title || !requestedBy || uploadingPhotos || createTask.isPending) return;
 
-    createTask.mutate({
-      title,
-      description: description || null,
-      category,
-      priority,
-      status: "new_request",
-      requested_by: requestedBy,
-      location: location || null,
-      hub,
-      requested_due_date: requestedDueDate || null,
-      notes: notes || null,
-      task_mode: "facility_request",
-    } as any, {
-      onSuccess: () => {
-        sendTaskNotification({
-          taskTitle: title,
-          taskType: "facility",
-          priority,
-          requestedBy,
-          description: description || undefined,
-          category: CATEGORY_LABELS[category],
-        });
-        navigate(`/ops-tasks/facilities?hub=${hub}`);
-      },
-    });
+    setUploadingPhotos(true);
+    try {
+      const photoPaths = await uploadFacilityRequestPhotos(photos, hub);
+      createTask.mutate({
+        title,
+        description: description || null,
+        category,
+        priority,
+        status: "new_request",
+        requested_by: requestedBy,
+        location: location || null,
+        hub,
+        requested_due_date: requestedDueDate || null,
+        notes: notes || null,
+        task_mode: "facility_request",
+        photo_paths: photoPaths,
+      } as any, {
+        onSuccess: () => {
+          sendTaskNotification({
+            taskTitle: title,
+            taskType: "facility",
+            priority,
+            requestedBy,
+            description: description || undefined,
+            category: CATEGORY_LABELS[category],
+          });
+          navigate(`/ops-tasks/facilities?hub=${hub}`);
+        },
+      });
+    } catch (error) {
+      toast({
+        title: "Photo upload failed",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingPhotos(false);
+    }
   };
+
+  const isSubmitting = uploadingPhotos || createTask.isPending;
 
   return (
     <div className="p-6 max-w-2xl mx-auto space-y-4">
@@ -82,6 +102,8 @@ export default function OpsQuickRequest() {
               <Label htmlFor="description">Description</Label>
               <Textarea id="description" value={description} onChange={e => setDescription(e.target.value)} placeholder="Describe the work needed..." rows={3} />
             </div>
+
+            <FacilityPhotoUpload photos={photos} onChange={setPhotos} disabled={isSubmitting} />
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -126,8 +148,8 @@ export default function OpsQuickRequest() {
             </div>
 
             <div className="flex gap-2 pt-2">
-              <Button type="submit" disabled={createTask.isPending || !title || !requestedBy}>
-                {createTask.isPending ? "Submitting..." : "Submit Request"}
+              <Button type="submit" disabled={isSubmitting || !title || !requestedBy}>
+                {uploadingPhotos ? "Uploading photos..." : createTask.isPending ? "Submitting..." : "Submit Request"}
               </Button>
               <Button type="button" variant="outline" onClick={() => navigate(-1)}>Cancel</Button>
             </div>

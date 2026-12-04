@@ -1,0 +1,1 @@
+CREATE POLICY "Temporary facility photo test cleanup" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'facility-request-photos' AND name = 'provence/622ce8fc-4721-4bc9-896e-d6d44b04d31e.png');

@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { FacilityPhotoUpload } from "@/components/ops-tasks/FacilityPhotoUpload";
+import { uploadFacilityRequestPhotos } from "@/lib/facilityRequestPhotos";
 import { Building, CheckCircle } from "lucide-react";
 
 const CATEGORY_OPTIONS = [
@@ -37,6 +39,7 @@ export default function PublicFacilitiesRequestForm() {
   const [location, setLocation] = useState("");
   const [requestedDueDate, setRequestedDueDate] = useState("");
   const [notes, setNotes] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,23 +48,29 @@ export default function PublicFacilitiesRequestForm() {
       return;
     }
     setSubmitting(true);
-    const { error } = await supabase.from("ops_tasks").insert({
-      title: title.trim().slice(0, 200),
-      description: description.trim().slice(0, 2000) || null,
-      category,
-      priority,
-      status: "new_request",
-      requested_by: requestedBy.trim().slice(0, 100),
-      location: location.trim().slice(0, 200) || null,
-      requested_due_date: requestedDueDate || null,
-      notes: notes.trim().slice(0, 1000) || null,
-      task_mode: "facility_request",
-    } as any);
-    setSubmitting(false);
-    if (error) {
-      toast.error("Failed to submit request. Please try again.");
-    } else {
+    try {
+      const photoPaths = await uploadFacilityRequestPhotos(photos, "provence");
+      const { error } = await supabase.from("ops_tasks").insert({
+        title: title.trim().slice(0, 200),
+        description: description.trim().slice(0, 2000) || null,
+        category,
+        priority,
+        status: "new_request",
+        requested_by: requestedBy.trim().slice(0, 100),
+        location: location.trim().slice(0, 200) || null,
+        requested_due_date: requestedDueDate || null,
+        notes: notes.trim().slice(0, 1000) || null,
+        task_mode: "facility_request",
+        photo_paths: photoPaths,
+      } as any);
+      if (error) throw error;
       setSubmitted(true);
+    } catch (error) {
+      toast.error(error instanceof Error && error.message.startsWith("Could not upload")
+        ? error.message
+        : "Failed to submit request. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -73,7 +82,7 @@ export default function PublicFacilitiesRequestForm() {
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
             <h2 className="text-2xl font-bold">Request Submitted!</h2>
             <p className="text-muted-foreground">Your facilities request has been received. The ops team will triage and schedule it.</p>
-            <Button onClick={() => { setSubmitted(false); setTitle(""); setDescription(""); setLocation(""); setRequestedDueDate(""); setNotes(""); setRequestedBy(""); }} variant="outline">
+            <Button onClick={() => { setSubmitted(false); setTitle(""); setDescription(""); setLocation(""); setRequestedDueDate(""); setNotes(""); setRequestedBy(""); setPhotos([]); }} variant="outline">
               Submit Another Request
             </Button>
           </CardContent>
@@ -105,6 +114,8 @@ export default function PublicFacilitiesRequestForm() {
               <Label htmlFor="description">Description</Label>
               <Textarea id="description" value={description} onChange={e => setDescription(e.target.value)} placeholder="Describe the work needed..." rows={3} maxLength={2000} />
             </div>
+
+            <FacilityPhotoUpload photos={photos} onChange={setPhotos} disabled={submitting} />
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
