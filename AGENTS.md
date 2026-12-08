@@ -2,3 +2,4 @@
 
 - Admin password resets go through the `admin-set-password` edge function (service role, admin/super_admin or self only) — auth emails are unreliable for this project, so admins must be able to unlock users without email.
 - Facilities planning and completion lists use the shared `facilityPlanningItems` selector to keep supply records out of every hub's planning boards without changing Supply dashboard data.
+- Facility task edit dialogs load active owners using the task's hub, never the global team list, to prevent cross-hub assignments and duplicate Contractor choices.

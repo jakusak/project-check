@@ -24,7 +24,7 @@ const HORIZONS = [
 ];
 
 export function FacilityTaskEditDialog({ task, open, onOpenChange }: Props) {
-  const { data: members = [] } = useOpsTeamMembers();
+  const { data: members = [] } = useOpsTeamMembers(task?.hub);
   const updateTask = useUpdateOpsTask();
 
   const [title, setTitle] = useState("");
@@ -64,11 +64,7 @@ export function FacilityTaskEditDialog({ task, open, onOpenChange }: Props) {
     );
   };
 
-  // Restrict owner choices to Steve / Fabian / Sasha when present
-  const preferredNames = ["steve", "fabian", "sasha"];
-  const ownerOptions = members
-    .filter((m) => preferredNames.some((n) => m.name.toLowerCase().includes(n)))
-    .concat(members.filter((m) => !preferredNames.some((n) => m.name.toLowerCase().includes(n))));
+  const ownerOptions = members;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
