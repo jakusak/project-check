@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 from lovable_playwright_defaults import signed_in_context
 
 TEAMS = {
-    'provence': ['Contractor', 'Corentin', 'Steve'],
+    'provence': ['Contractor', 'Corentin', 'Steve', 'Steve & Corentin'],
     'tuscany': ['Contractor', 'Massimo', 'Simone'],
     'czech': ['Contractor', 'Federico', 'Vojta'],
     'croatia': ['Contractor', 'Vela'],
