@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { normalizeHub, hubLabel, FACILITY_HUBS } from "@/lib/facilityHubs";
+import { facilityPlanningItems } from "@/lib/facilityPlanning";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -111,7 +112,7 @@ export default function OpsTasksDashboard() {
       createdAt: r.created_at,
       planning_horizon: r.planning_horizon,
     }));
-    return [...fromTasks, ...fromSupply];
+    return facilityPlanningItems([...fromTasks, ...fromSupply]);
   }, [allTasks, supplyRequests]);
 
   const weeklyItems = useMemo(() => {
@@ -206,7 +207,7 @@ export default function OpsTasksDashboard() {
         completedAt: r.updated_at,
         planning_horizon: r.planning_horizon,
       }));
-    return [...completedTasks, ...completedSupply];
+    return facilityPlanningItems([...completedTasks, ...completedSupply]);
   }, [allTasks, supplyRequests]);
 
   const [historyOpen, setHistoryOpen] = useState(false);
