@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useSupplyRequests, SupplyRequest } from "@/hooks/useSupplyRequests";
 import { toast } from "sonner";
-import { Plus, Search, ShoppingCart, Package, Clock, CheckCircle2 } from "lucide-react";
+import { Plus, Search, ShoppingCart, Package, Clock, CheckCircle2, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 
 const statusColors: Record<SupplyRequest["status"], string> = {
@@ -85,6 +85,9 @@ export default function SupplyDashboard() {
 
   return (
     <div className="py-6 px-4 max-w-7xl mx-auto space-y-6">
+      <Button asChild variant="ghost" size="sm">
+        <Link to="/analytics/ops"><ArrowLeft className="h-4 w-4 mr-1" />Back to Dashboard</Link>
+      </Button>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
