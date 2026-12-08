@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useOpsTasks, useOpsTeamMembers, useUpdateOpsTask, PRIORITY_COLORS } from "@/hooks/useOpsTasks";
 import { useSupplyRequests } from "@/hooks/useSupplyRequests";
-import { Plus, Building2, ShoppingCart, Wrench, ArrowRight, CalendarDays, Landmark, X, CheckCircle2, ChevronDown, Pencil } from "lucide-react";
+import { Plus, Building2, ShoppingCart, Wrench, ArrowRight, CalendarDays, Landmark, X, CheckCircle2, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { FacilityTaskEditDialog } from "@/components/ops-tasks/FacilityTaskEditDialog";
 import { SupplyRequestEditDialog } from "@/components/ops-tasks/SupplyRequestEditDialog";
 
@@ -327,9 +327,9 @@ export default function OpsTasksDashboard() {
           </Select>
         )}
         <Badge className={`${PRIORITY_COLORS[item.priority as keyof typeof PRIORITY_COLORS] || "bg-muted text-muted-foreground"} text-[10px] capitalize`}>{item.priority}</Badge>
-        {item.planning_horizon && (
-          <Button variant="ghost" size="sm" className="h-6 px-1.5 text-[10px] text-destructive hover:text-destructive" onClick={() => cancelItem(item)} title="Permanently remove from dashboard">
-            <X className="h-3 w-3" />
+        {(item.planning_horizon || showAssignButtons) && (
+          <Button variant="ghost" size="sm" className="h-6 px-1.5 text-[10px] text-destructive hover:text-destructive" onClick={() => cancelItem(item)} title="Delete project from dashboard" aria-label={`Delete project: ${item.title}`}>
+            {showAssignButtons ? <Trash2 className="h-3 w-3" /> : <X className="h-3 w-3" />}
           </Button>
         )}
         {showAssignButtons && (
